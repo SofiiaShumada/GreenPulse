@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lab1_counter/main.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:lab1_counter/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+    'Counter increments, resets on command, and rejects invalid input',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const InteractiveCounterApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(find.text('0'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      // Сценарій 1: інкремент на 10
+      await tester.enterText(find.byType(TextField), '10');
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(find.text('10'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      // Сценарій 3: невалідне введення (дріб)
+      await tester.enterText(find.byType(TextField), '3.14');
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(find.text('10'), findsOneWidget);
+
+      // Сценарій 2: термінальна команда обнулення
+      await tester.enterText(find.byType(TextField), 'Avada Kedavra');
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      expect(find.text('0'), findsOneWidget);
+    },
+  );
 }
