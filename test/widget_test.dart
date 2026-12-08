@@ -1,32 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lab1_counter/data/repositories/local_auth_repository.dart';
+import 'package:lab1_counter/data/repositories/local_sensor_repository.dart';
 import 'package:lab1_counter/main.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets(
-    'Counter increments, resets on command, and rejects invalid input',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(const InteractiveCounterApp());
+  testWidgets('SmartGreenhouse renders login screen initially', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
 
-      expect(find.text('0'), findsOneWidget);
+    await tester.pumpWidget(
+      SmartGreenhouseApp(
+        authRepository: LocalAuthRepository(),
+        sensorRepository: LocalSensorRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      // Сценарій 1: інкремент на 10
-      await tester.enterText(find.byType(TextField), '10');
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-      expect(find.text('10'), findsOneWidget);
-
-      // Сценарій 3: невалідне введення (дріб)
-      await tester.enterText(find.byType(TextField), '3.14');
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-      expect(find.text('10'), findsOneWidget);
-
-      // Сценарій 2: термінальна команда обнулення
-      await tester.enterText(find.byType(TextField), 'Avada Kedavra');
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-      expect(find.text('0'), findsOneWidget);
-    },
-  );
+    expect(find.text('SmartGreenhouse'), findsOneWidget);
+    expect(find.text('Увійти'), findsOneWidget);
+  });
 }
