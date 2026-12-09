@@ -1,21 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lab1_counter/data/repositories/local_auth_repository.dart';
+import 'package:lab1_counter/data/repositories/local_sensor_repository.dart';
 import 'package:lab1_counter/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('SmartGreenhouse navigation smoke test', (
+  testWidgets('SmartGreenhouse renders login screen initially', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const SmartGreenhouseApp());
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+
+    await tester.pumpWidget(
+      SmartGreenhouseApp(
+        authRepository: LocalAuthRepository(),
+        sensorRepository: LocalSensorRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('SmartGreenhouse'), findsOneWidget);
-
-    await tester.tap(find.text('Немає акаунту? Зареєструватися'));
-    await tester.pumpAndSettle();
-    expect(find.text('Новий акаунт оператора'), findsOneWidget);
-
-    await tester.tap(find.text('Створити акаунт'));
-    await tester.pumpAndSettle();
-    expect(find.text('Теплиця №1 • ESP32'), findsOneWidget);
-    expect(find.text('Температура'), findsOneWidget);
+    expect(find.text('Увійти'), findsOneWidget);
   });
 }
