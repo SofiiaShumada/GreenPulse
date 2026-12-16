@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/sensor_model.dart';
 
 Future<SensorModel?> showSensorFormDialog(
@@ -59,7 +60,8 @@ Future<SensorModel?> showSensorFormDialog(
           onPressed: () {
             if (!formKey.currentState!.validate()) return;
             final result = SensorModel(
-              id: existing?.id ??
+              id:
+                  existing?.id ??
                   DateTime.now().millisecondsSinceEpoch.toString(),
               name: nameCtrl.text.trim(),
               zone: zoneCtrl.text.trim(),

@@ -17,7 +17,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final IAuthRepository authRepository = LocalAuthRepository();
-  final ISensorRepository sensorRepository = RemoteSensorRepository(ApiClient());
+  final ISensorRepository sensorRepository = RemoteSensorRepository(
+    ApiClient(),
+  );
   final UserModel? savedUser = await authRepository.getCurrentUser();
 
   runApp(

@@ -12,17 +12,17 @@ class ApiClient {
   final Dio _dio;
 
   ApiClient({String? token})
-      : _dio = Dio(
-          BaseOptions(
-            baseUrl: 'https://jsonplaceholder.typicode.com',
-            connectTimeout: const Duration(seconds: 8),
-            receiveTimeout: const Duration(seconds: 8),
-            headers: {
-              'Content-Type': 'application/json',
-              if (token != null) 'Authorization': 'Bearer $token',
-            },
-          ),
-        );
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://jsonplaceholder.typicode.com',
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 8),
+          headers: {
+            'Content-Type': 'application/json',
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        ),
+      );
 
   Future<dynamic> get(String path) async {
     try {

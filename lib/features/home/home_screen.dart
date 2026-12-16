@@ -128,7 +128,10 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
               child: const Text(
                 'Офлайн-режим: завантажено локальний кеш даних.',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           Card(
@@ -143,7 +146,10 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: Text(mqtt.connectionStatusText),
               trailing: Text(
                 mqtt.latestTemperature,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),

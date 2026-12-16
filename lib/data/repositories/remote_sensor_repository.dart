@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/api_client.dart';
@@ -83,7 +84,9 @@ class RemoteSensorRepository implements ISensorRepository {
 
     final decoded = jsonDecode(raw) as List<dynamic>;
     return decoded
-        .map((e) => SensorDto.fromCacheJson(e as Map<String, dynamic>).toDomain())
+        .map(
+          (e) => SensorDto.fromCacheJson(e as Map<String, dynamic>).toDomain(),
+        )
         .toList();
   }
 }
