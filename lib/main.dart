@@ -23,7 +23,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => NetworkService()),
-        ChangeNotifierProvider(create: (_) => MqttService()),
+        ChangeNotifierProvider(create: (_) => MqttService()..connect()),
       ],
       child: GreenPulseApp(
         authRepository: authRepository,
