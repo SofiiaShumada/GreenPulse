@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/services/network_service.dart';
 import '../../domain/repositories/i_auth_repository.dart';
 import '../../domain/repositories/i_sensor_repository.dart';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/services/mqtt_service.dart';
 import '../../core/services/network_service.dart';
 import '../../domain/models/sensor_model.dart';
@@ -61,10 +62,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showSensorDialog({SensorModel? existingSensor}) async {
-    final nameController =
-        TextEditingController(text: existingSensor?.name ?? '');
-    final zoneController =
-        TextEditingController(text: existingSensor?.zone ?? '');
+    final nameController = TextEditingController(
+      text: existingSensor?.name ?? '',
+    );
+    final zoneController = TextEditingController(
+      text: existingSensor?.zone ?? '',
+    );
     final moistureController = TextEditingController(
       text: existingSensor?.moisturePercent.toString() ?? '45.0',
     );
@@ -281,51 +284,48 @@ class _HomeScreenState extends State<HomeScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _sensors.isEmpty
-                    ? const Center(
-                        child: Text('Немає датчиків. Натисніть + щоб додати.'),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        itemCount: _sensors.length,
-                        itemBuilder: (context, index) {
-                          final sensor = _sensors[index];
-                          return Card(
-                            child: ListTile(
-                              title: Text(
-                                sensor.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                ? const Center(
+                    child: Text('Немає датчиків. Натисніть + щоб додати.'),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    itemCount: _sensors.length,
+                    itemBuilder: (context, index) {
+                      final sensor = _sensors[index];
+                      return Card(
+                        child: ListTile(
+                          title: Text(
+                            sensor.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(
+                            'Зона: ${sensor.zone} • Вологість: ${sensor.moisturePercent}%',
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Switch(
+                                value: sensor.isPumpActive,
+                                onChanged: (_) => _togglePump(sensor),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined),
+                                onPressed: () =>
+                                    _showSensorDialog(existingSensor: sensor),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
                                 ),
+                                onPressed: () => _deleteSensor(sensor.id),
                               ),
-                              subtitle: Text(
-                                'Зона: ${sensor.zone} • Вологість: ${sensor.moisturePercent}%',
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Switch(
-                                    value: sensor.isPumpActive,
-                                    onChanged: (_) => _togglePump(sensor),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.edit_outlined),
-                                    onPressed: () => _showSensorDialog(
-                                      existingSensor: sensor,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.delete_outline,
-                                      color: Colors.red,
-                                    ),
-                                    onPressed: () => _deleteSensor(sensor.id),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

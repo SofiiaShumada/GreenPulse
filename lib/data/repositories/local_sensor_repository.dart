@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:lab1_counter/domain/models/sensor_model.dart';
 import 'package:lab1_counter/domain/repositories/i_sensor_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
