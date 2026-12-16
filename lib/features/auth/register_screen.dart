@@ -62,13 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     await Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => HomeScreen(
-          user: newUser,
-          authRepository: widget.authRepository,
-          sensorRepository: widget.sensorRepository,
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => HomeScreen(user: newUser)),
       (_) => false,
     );
   }
