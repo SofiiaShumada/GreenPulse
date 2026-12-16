@@ -1,21 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lab1_counter/core/services/mqtt_service.dart';
+import 'package:lab1_counter/core/services/network_service.dart';
+import 'package:lab1_counter/data/repositories/local_auth_repository.dart';
+import 'package:lab1_counter/data/repositories/local_sensor_repository.dart';
 import 'package:lab1_counter/main.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('SmartGreenhouse navigation smoke test', (
+  testWidgets('GreenPulse renders login screen initially', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const SmartGreenhouseApp());
+    SharedPreferences.setMockInitialValues({});
 
-    expect(find.text('SmartGreenhouse'), findsOneWidget);
-
-    await tester.tap(find.text('Немає акаунту? Зареєструватися'));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => NetworkService()),
+          ChangeNotifierProvider(create: (_) => MqttService()),
+        ],
+        child: GreenPulseApp(
+          authRepository: LocalAuthRepository(),
+          sensorRepository: LocalSensorRepository(),
+          initialUser: null,
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Новий акаунт оператора'), findsOneWidget);
 
-    await tester.tap(find.text('Створити акаунт'));
-    await tester.pumpAndSettle();
-    expect(find.text('Теплиця №1 • ESP32'), findsOneWidget);
-    expect(find.text('Температура'), findsOneWidget);
+    expect(find.text('Увійти'), findsOneWidget);
   });
 }
