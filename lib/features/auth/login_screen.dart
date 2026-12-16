@@ -65,13 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user != null) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => HomeScreen(
-              user: user,
-              authRepository: widget.authRepository,
-              sensorRepository: widget.sensorRepository,
-            ),
-          ),
+          MaterialPageRoute(builder: (_) => HomeScreen(user: user)),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
