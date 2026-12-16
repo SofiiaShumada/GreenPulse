@@ -6,7 +6,7 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
 class MqttService extends ChangeNotifier {
-  static const String broker = 'broker.hivemq.com';
+  static const String broker = '63.188.224.164';
   static const String topic = 'greenpulse/sensor/temperature';
 
   MqttServerClient? _client;
@@ -41,7 +41,9 @@ class MqttService extends ChangeNotifier {
 
     try {
       await _client!.connect();
+      debugPrint('MQTT status: ${_client!.connectionStatus}');
     } catch (e) {
+      debugPrint('MQTT error: $e');
       _connectionStatusText = 'Помилка підключення';
       _isConnected = false;
       _client?.disconnect();
