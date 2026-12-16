@@ -11,9 +11,10 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
 
     await tester.pumpWidget(
-      SmartGreenhouseApp(
+      GreenPulseApp(
         authRepository: LocalAuthRepository(),
         sensorRepository: LocalSensorRepository(),
+        initialUser: null,
       ),
     );
     await tester.pumpAndSettle();

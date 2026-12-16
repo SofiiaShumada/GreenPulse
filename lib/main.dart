@@ -1,69 +1,68 @@
-import 'package:lab1_counter/data/repositories/local_auth_repository.dart';
-import 'package:lab1_counter/data/repositories/local_sensor_repository.dart';
-import 'package:lab1_counter/domain/models/user_model.dart';
-import 'package:lab1_counter/domain/repositories/i_auth_repository.dart';
-import 'package:lab1_counter/domain/repositories/i_sensor_repository.dart';
-import 'package:lab1_counter/features/auth/login_screen.dart';
-import 'package:lab1_counter/features/home/home_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'core/services/mqtt_service.dart';
+import 'core/services/network_service.dart';
+import 'data/repositories/local_auth_repository.dart';
+import 'data/repositories/local_sensor_repository.dart';
+import 'domain/models/user_model.dart';
+import 'domain/repositories/i_auth_repository.dart';
+import 'domain/repositories/i_sensor_repository.dart';
+import 'features/auth/login_screen.dart';
+import 'features/home/home_screen.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final IAuthRepository authRepository = LocalAuthRepository();
   final ISensorRepository sensorRepository = LocalSensorRepository();
+  final UserModel? savedUser = await authRepository.getCurrentUser();
 
   runApp(
-    SmartGreenhouseApp(
-      authRepository: authRepository,
-      sensorRepository: sensorRepository,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => NetworkService()),
+        ChangeNotifierProvider(create: (_) => MqttService()),
+      ],
+      child: GreenPulseApp(
+        authRepository: authRepository,
+        sensorRepository: sensorRepository,
+        initialUser: savedUser,
+      ),
     ),
   );
 }
 
-class SmartGreenhouseApp extends StatelessWidget {
-  const SmartGreenhouseApp({
-    required this.authRepository,
-    required this.sensorRepository,
-    super.key,
-  });
-
+class GreenPulseApp extends StatelessWidget {
   final IAuthRepository authRepository;
   final ISensorRepository sensorRepository;
+  final UserModel? initialUser;
+
+  const GreenPulseApp({
+    super.key,
+    required this.authRepository,
+    required this.sensorRepository,
+    required this.initialUser,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SmartGreenhouse',
+      title: 'GreenPulse IoT',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
       ),
-      home: FutureBuilder<UserModel?>(
-        future: authRepository.getCurrentUser(),
-        builder: (BuildContext context, AsyncSnapshot<UserModel?> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          final UserModel? loggedInUser = snapshot.data;
-          if (loggedInUser != null) {
-            return HomeScreen(
-              currentUser: loggedInUser,
+      home: initialUser != null
+          ? HomeScreen(
+              user: initialUser!,
               authRepository: authRepository,
               sensorRepository: sensorRepository,
-            );
-          }
-
-          return LoginScreen(
-            authRepository: authRepository,
-            sensorRepository: sensorRepository,
-          );
-        },
-      ),
+            )
+          : LoginScreen(
+              authRepository: authRepository,
+              sensorRepository: sensorRepository,
+            ),
     );
   }
 }

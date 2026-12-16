@@ -1,30 +1,30 @@
-import 'package:lab1_counter/domain/models/user_model.dart';
-import 'package:lab1_counter/domain/repositories/i_auth_repository.dart';
-import 'package:lab1_counter/domain/repositories/i_sensor_repository.dart';
-import 'package:lab1_counter/domain/validators/auth_validator.dart';
-import 'package:lab1_counter/features/auth/register_screen.dart';
-import 'package:lab1_counter/features/home/home_screen.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/services/network_service.dart';
+import '../../domain/repositories/i_auth_repository.dart';
+import '../../domain/repositories/i_sensor_repository.dart';
+import '../../domain/validators/auth_validator.dart';
+import '../home/home_screen.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({
-    required this.authRepository,
-    required this.sensorRepository,
-    super.key,
-  });
-
   final IAuthRepository authRepository;
   final ISensorRepository sensorRepository;
+
+  const LoginScreen({
+    super.key,
+    required this.authRepository,
+    required this.sensorRepository,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _isLoading = false;
 
   @override
@@ -34,140 +34,133 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _handleLogin() async {
-    final FormState? formState = _formKey.currentState;
-    if (formState == null || !formState.validate()) {
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    // 1. Перевірка стану мережі (блокування входу без інтернету)
+    final isOnline = await context.read<NetworkService>().checkNow();
+    if (!isOnline) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Відсутнє інтернет-з’єднання. Вхід заблоковано.'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
-    final UserModel? user = await widget.authRepository.loginUser(
-      _emailController.text,
-      _passwordController.text,
-    );
+    try {
+      final user = await widget.authRepository.loginUser(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
 
-    if (!mounted) {
-      return;
-    }
+      if (!mounted) return;
 
-    setState(() {
-      _isLoading = false;
-    });
-
-    if (user == null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Невірний email або пароль, або користувач не зареєстрований.',
+      if (user != null) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomeScreen(
+              user: user,
+              authRepository: widget.authRepository,
+              sensorRepository: widget.sensorRepository,
             ),
-            backgroundColor: Colors.red.shade700,
           ),
         );
-      return;
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Невірний email або пароль'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
-
-    await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => HomeScreen(
-          currentUser: user,
-          authRepository: widget.authRepository,
-          sensorRepository: widget.sensorRepository,
-        ),
-      ),
-    );
-  }
-
-  void _openRegister() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RegisterScreen(
-          authRepository: widget.authRepository,
-          sensorRepository: widget.sensorRepository,
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Icon(
-                    Icons.eco,
-                    size: 72,
-                    color: theme.colorScheme.primary,
+      appBar: AppBar(title: const Text('GreenPulse — Вхід')),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.eco, size: 72, color: Colors.green),
+                const SizedBox(height: 16),
+                const Text(
+                  'Ласкаво просимо',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 24),
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                    border: OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'SmartGreenhouse',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  validator: AuthValidator.validateEmail,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Пароль',
+                    prefixIcon: Icon(Icons.lock_outline),
+                    border: OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Увійдіть для керування датчиками теплиці',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  validator: AuthValidator.validatePassword,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _isLoading ? null : _login,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  const SizedBox(height: 32),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Електронна пошта',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: AuthValidator.validateEmail,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Пароль',
-                      prefixIcon: Icon(Icons.lock_outline),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: AuthValidator.validatePassword,
-                  ),
-                  const SizedBox(height: 24),
-                  if (_isLoading)
-                    const Center(child: CircularProgressIndicator())
-                  else
-                    FilledButton(
-                      onPressed: _handleLogin,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14.0),
-                        child: Text('Увійти', style: TextStyle(fontSize: 16)),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Увійти', style: TextStyle(fontSize: 16)),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RegisterScreen(
+                          authRepository: widget.authRepository,
+                          sensorRepository: widget.sensorRepository,
+                        ),
                       ),
-                    ),
-                  const SizedBox(height: 12),
-                  TextButton(
-                    onPressed: _isLoading ? null : _openRegister,
-                    child: const Text('Немає акаунту? Зареєструватися'),
-                  ),
-                ],
-              ),
+                    );
+                  },
+                  child: const Text('Немає акаунту? Зареєструватися'),
+                ),
+              ],
             ),
           ),
         ),
