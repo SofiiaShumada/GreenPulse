@@ -12,6 +12,7 @@ import '../auth/login_screen.dart';
 import 'cubit/sensor_cubit.dart';
 import 'profile_screen.dart';
 import 'sensor_form_dialog.dart';
+import 'widgets/flashlight_easter_egg.dart';
 import 'widgets/sensor_list_view.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -72,7 +73,10 @@ class HomeScreen extends StatelessWidget {
       child: Builder(
         builder: (innerContext) => Scaffold(
           appBar: AppBar(
-            title: const Text('GreenPulse IoT'),
+            title: GestureDetector(
+              onLongPress: () => triggerFlashlightEasterEgg(innerContext),
+              child: const Text('GreenPulse IoT'),
+            ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh),
