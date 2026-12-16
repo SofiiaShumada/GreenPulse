@@ -5,18 +5,21 @@ import 'package:provider/provider.dart';
 import 'core/services/mqtt_service.dart';
 import 'core/services/network_service.dart';
 import 'data/repositories/local_auth_repository.dart';
-import 'data/repositories/local_sensor_repository.dart';
 import 'domain/models/user_model.dart';
 import 'domain/repositories/i_auth_repository.dart';
 import 'domain/repositories/i_sensor_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/home/home_screen.dart';
+import 'core/services/api_client.dart';
+import 'data/repositories/remote_sensor_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final IAuthRepository authRepository = LocalAuthRepository();
-  final ISensorRepository sensorRepository = LocalSensorRepository();
+  final ISensorRepository sensorRepository = RemoteSensorRepository(
+    ApiClient(),
+  );
   final UserModel? savedUser = await authRepository.getCurrentUser();
 
   runApp(
